@@ -1,4 +1,4 @@
-const authApi = "https://readefine-backend.vercel.app/api/auth";
+const authApi = "https://readifine-backend.vercel.app/api/auth";
 
 function clearReadefineAuth() {
   localStorage.removeItem("accessToken");
