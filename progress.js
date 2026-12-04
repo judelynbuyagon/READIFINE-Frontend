@@ -1,13 +1,7 @@
 const API = "https://readefine-backend.vercel.app/api";
 
 function authHeaders() {
-  const token = localStorage.getItem("accessToken");
-  if (!token) throw new Error("Please log in to save and view your progress.");
-
-  return {
-    "Content-Type": "application/json",
-    Authorization: "Bearer " + token,
-  };
+  return window.readefineAuth.headers({ "Content-Type": "application/json" });
 }
 
 async function saveProgress(lessonId, completed, score) {

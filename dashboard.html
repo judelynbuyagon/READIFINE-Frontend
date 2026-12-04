@@ -105,38 +105,36 @@
     });
   </script>
 
+<script src="auth.js"></script>
 <script src="progress.js"></script>
 
 <script>
-  const TOTAL_LESSONS = 40;
-
-  if (!localStorage.getItem("accessToken")) {
-    window.location.href = "login.html";
-  }
-
-  const user = JSON.parse(localStorage.getItem("user") || "null");
-  const fullName = user?.user_metadata?.full_name;
-  if (fullName) {
-    document.getElementById("helloName").textContent = "Hello, " + fullName.split(" ")[0] + "!";
-  }
-
-  loadProgress().then((progress) => {
+  (async () => {
+    const user = await readefineAuth.getSession();
+    if (!user) {
+      window.location.href = "login.html?redirect=dashboard.html";
+      return;
+    }
+    if (user.fullName) {
+      document.getElementById("helloName").textContent = "Hello, " + user.fullName.split(" ")[0] + "!";
+    }
+    const TOTAL_LESSONS = 40;
+    const progress = await loadProgress();
     const completedLessons = progress
       .filter((entry) => entry.completed)
       .sort((a, b) => Number(a.lesson_id) - Number(b.lesson_id));
     const done = completedLessons.length;
     const percent = Math.round((done / TOTAL_LESSONS) * 100);
     const level = Math.min(4, Math.floor(done / 10) + 1);
+    const completedLessonIds = new Set(completedLessons.map((entry) => Number(entry.lesson_id)));
     const rankNames = ["Beginner Reader", "Word Explorer", "Sentence Builder", "Story Reader"];
-    const tierLogos = {
-      1: { src: "ASSETS/bronze.png", alt: "Bronze tier" },
-      2: { src: "ASSETS/silver.png", alt: "Silver tier" },
-      3: { src: "ASSETS/gold.png", alt: "Gold tier" },
-      4: { src: "ASSETS/gold.png", alt: "Gold tier" }
-    };
+    const tier = completedLessonIds.has(4)
+      ? { src: "ASSETS/gold.png", alt: "Gold tier" }
+      : completedLessonIds.has(1) && completedLessonIds.has(2)
+        ? { src: "ASSETS/silver.png", alt: "Silver tier" }
+        : { src: "ASSETS/bronze.png", alt: "Bronze tier" };
     const progressList = document.getElementById("progressList");
     const tierLogo = document.getElementById("tierLogo");
-    const tier = tierLogos[level];
 
     document.getElementById("progressPercent").textContent = percent + "%";
     document.getElementById("progressBar").style.width = percent + "%";
@@ -156,7 +154,7 @@
         progressList.appendChild(item);
       }
     }
-  }).catch((error) => {
+  })().catch((error) => {
     document.getElementById("progressText").textContent = error.message || "Could not load progress.";
     document.getElementById("currentRank").textContent = "Progress unavailable";
     document.getElementById("progressList").textContent = "Progress could not be loaded.";

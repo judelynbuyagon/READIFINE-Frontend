@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>READEFINE - Sign Up</title>
   <link rel="stylesheet" href="style.css">
-  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@700;800&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link href="https://fonts.apis.com/css2?family=Plus+Jakarta+Sans:wght@700;800&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
   <style>
     body {
       background: linear-gradient(135deg, #EAF2FF 0%, #C7DCFA 100%);
@@ -149,7 +149,8 @@
     </div>
   </div>
 
-  <script>
+ <script src="auth.js"></script>
+ <script>
     const form = document.getElementById("signupForm");
     const message = document.getElementById("message");
 
@@ -190,10 +191,13 @@
           return;
         }
 
-        localStorage.setItem("accessToken", data.accessToken);
-        localStorage.setItem("user", JSON.stringify(data.user));
-        localStorage.setItem("readefine_has_account", "true");
-        localStorage.setItem("readefine_logged_in", "true");
+        readefineAuth.saveSession(data);
+        const sessionUser = await readefineAuth.getSession();
+        if (!sessionUser) {
+          message.textContent = "Account created, but the session was not established. Confirm your email, then log in.";
+          return;
+        }
+        readefineAuth.saveUser(sessionUser);
         window.location.href = "index.html";
       } catch (err) {
         message.textContent = "Cannot reach the server. Is the backend running?";
