@@ -1,0 +1,8 @@
+{
+  "rewrites": [
+    {
+      "source": "/api/(.*)",
+      "destination": "https://readefine-backend.vercel.app/api/$1"
+    }
+  ]
+}

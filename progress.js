@@ -1,4 +1,4 @@
-const API = "https://readifine-backend.vercel.app/api";
+const API = "/api";
 
 function authHeaders() {
   return window.readefineAuth.headers({ "Content-Type": "application/json" });
